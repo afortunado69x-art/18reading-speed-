@@ -1,0 +1,26 @@
+workflows:
+  android-workflow:
+    name: Android Workflow
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    environment:
+      flutter: stable
+      java: 17
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          flutter packages pub get
+      - name: Build Android APK
+        script: |
+          cd $CM_BUILD_DIR
+          flutter build apk --release --no-tree-shake-icons
+          # Fallback: if flutter didn't copy APK to flutter-apk/, find and copy it
+          mkdir -p build/app/outputs/flutter-apk
+          find build -name "app-release.apk" | head -1 | xargs -I{} cp {} build/app/outputs/flutter-apk/app-release.apk 2>/dev/null || true
+          ls -la build/app/outputs/flutter-apk/ || true
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
+    publishing:
+      email:
+        recipients:
+          - afortunado69x@gmail.com
